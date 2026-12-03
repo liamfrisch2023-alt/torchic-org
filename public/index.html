@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ff6a24">
+  <title>torchic.org 🔥 — The Global Torchic Chat</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/socket.io/socket.io.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <a class="brand" href="/">torchic<span>.org</span> <b>🔥</b></a>
+      <div class="status"><i></i><span id="status">CONNECTING</span><span class="dot">·</span><span id="online">0</span> ONLINE</div>
+    </header>
+
+    <section class="intro">
+      <div class="eyebrow">🌍 ONE SERVER · ONE CHAT · EVERYONE</div>
+      <h1>THE GLOBAL<br><em>TORCHIC CHAT</em></h1>
+      <p>No accounts. No drama. Just Torchic.</p>
+    </section>
+
+    <section class="chat-card" aria-label="Global chat">
+      <div class="chat-head">
+        <div><strong># global-torchic-chat</strong><small>Everyone on the internet, in one room</small></div>
+        <span class="live-pill">LIVE</span>
+      </div>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty" id="empty"><span>🐣</span><strong>The chat is warming up...</strong><small>Be the first to send torchic.</small></div>
+      </div>
+      <div id="notice" class="notice" role="status"></div>
+      <form id="send-form" class="composer">
+        <label class="sr-only" for="message">Type torchic</label>
+        <input id="message" maxlength="20" autocomplete="off" placeholder="Only one word is allowed..." />
+        <button class="send" type="submit">SEND 🔥</button>
+      </form>
+      <div class="gif-row">
+        <span>OR SEND A GIF</span>
+        <input id="gif-url" type="url" placeholder="Paste a Tenor or GIPHY GIF link..." />
+        <button id="gif-send" type="button" class="gif-button">SEND GIF</button>
+      </div>
+    </section>
+
+    <footer>
+      <span>YOU ARE <b id="username">Torchic----</b></span>
+      <span>ONLY TORCHIC OR GIFS. FOREVER.</span>
+    </footer>
+    <p class="fineprint">Anonymous means no account or profile. The server temporarily processes connection data to limit spam. Don't share personal information.</p>
+  </main>
+</body>
+</html>
