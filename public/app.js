@@ -50,17 +50,23 @@ socket.on("message", showMessage);
 socket.on("online", count => { onlineEl.textContent = count; });
 socket.on("rejected", reason => {
   notice.textContent = reason;
-  setTimeout(() => notice.textContent = "", 3500);
-});
+ 
 document.getElementById("send-form").addEventListener("submit", e => {
   e.preventDefault();
   const input = document.getElementById("message");
-  if (input.value.trim().toLowerCase() !== "torchic") {
-    notice.textContent = "The only text message is: torchic 🔥";
-    setTimeout(() => notice.textContent = "", 2500);
+  const text = input.value.trim();
+
+  if (!text) return;
+
+  if (text.length > 500) {
+    notice.textContent = "Maximum 500 characters!";
     return;
   }
-  socket.emit("send", {type:"text", text:input.value});
+
+  socket.emit("send", {type:"text", text});
+  input.value = "";
+});
+
   input.value = "";
 });
 document.getElementById("gif-send").addEventListener("click", () => {
