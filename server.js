@@ -1,3 +1,4 @@
+
 const express = require("express");
 const http = require("http");
 const helmet = require("helmet");
@@ -5,6 +6,7 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
+
 const io = new Server(server, {
   maxHttpBufferSize: 16 * 1024,
   cors: { origin: false }
@@ -22,58 +24,94 @@ app.use(helmet({
     }
   }
 }));
+
 app.use(express.static("public"));
 
 const PORT = process.env.PORT || 3000;
 const MAX_HISTORY = 100;
 const history = [];
 const rate = new Map();
-const GIF_HOSTS = new Set(["tenor.com", "www.tenor.com", "giphy.com", "www.giphy.com", "media.tenor.com", "media.giphy.com", "i.giphy.com"]);
+
+const GIF_HOSTS = new Set([
+  "tenor.com", "www.tenor.com",
+  "giphy.com", "www.giphy.com",
+  "media.tenor.com", "media.giphy.com",
+  "i.giphy.com"
+]);
 
 function validGifUrl(value) {
   try {
     const u = new URL(value);
-    return u.protocol === "https:" && GIF_HOSTS.has(u.hostname.toLowerCase());
-  } catch { return false; }
+    return u.protocol === "https:" &&
+      GIF_HOSTS.has(u.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
 }
+
 function username() {
   return "Torchic" + Math.floor(1000 + Math.random() * 9000);
 }
+
 function allowMessage(id) {
   const now = Date.now();
-  const recent = (rate.get(id) || []).filter(t => now - t < 10000);
+  const recent = (rate.get(id) || [])
+    .filter(t => now - t < 10000);
+
   if (recent.length >= 4) return false;
+
   recent.push(now);
   rate.set(id, recent);
   return true;
 }
-function onlineCount() { return io.engine.clientsCount; }
+
+function onlineCount() {
+  return io.engine.clientsCount;
+}
 
 io.on("connection", socket => {
   socket.data.username = username();
 
-if (payload.type === "text" && typeof payload.text === "string") {
-  const text = payload.text.trim();
+  socket.emit("welcome", {
+    username: socket.data.username,
+    history
+  });
 
-  if (!text || text.length > 500) {
-    socket.emit("rejected", "Messages must be 1–500 characters.");
-    return;
-  }
+  io.emit("online", onlineCount());
 
-  message = { type: "text", text };
-} else if (payload.type === "gif" && typeof payload.url === "string" &&
-           payload.url.length <= 1000 && validGifUrl(payload.url)) {
-  message = { type: "gif", url: payload.url };
-} else {
-  socket.emit("rejected", "Invalid message.");
-  return;
-}
+  socket.on("send", payload => {
+    if (!allowMessage(socket.id)) {
+      socket.emit("rejected", "Please wait before sending another message.");
+      return;
+    }
 
-    } else if (payload.type === "gif" && typeof payload.url === "string" &&
-               payload.url.length <= 1000 && validGifUrl(payload.url)) {
+    let message;
+
+    if (
+      payload &&
+      payload.type === "text" &&
+      typeof payload.text === "string"
+    ) {
+      const text = payload.text.trim();
+
+      if (!text || text.length > 500) {
+        socket.emit("rejected", "Messages must be 1–500 characters.");
+        return;
+      }
+
+      message = { type: "text", text };
+
+    } else if (
+      payload &&
+      payload.type === "gif" &&
+      typeof payload.url === "string" &&
+      payload.url.length <= 1000 &&
+      validGifUrl(payload.url)
+    ) {
       message = { type: "gif", url: payload.url };
+
     } else {
-      socket.emit("rejected", "Only the word torchic or a Tenor/GIPHY GIF is allowed.");
+      socket.emit("rejected", "Invalid message.");
       return;
     }
 
@@ -83,8 +121,13 @@ if (payload.type === "text" && typeof payload.text === "string") {
       time: new Date().toISOString(),
       ...message
     };
+
     history.push(item);
-    if (history.length > MAX_HISTORY) history.shift();
+
+    if (history.length > MAX_HISTORY) {
+      history.shift();
+    }
+
     io.emit("message", item);
   });
 
@@ -94,4 +137,6 @@ if (payload.type === "text" && typeof payload.text === "string") {
   });
 });
 
-server.listen(PORT, () => console.log(`torchic.org chat server listening on ${PORT}`));
+server.listen(PORT, () => {
+  console.log(`torchic.org chat server listening on ${PORT}`);
+});
