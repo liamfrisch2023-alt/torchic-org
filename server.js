@@ -51,15 +51,24 @@ function onlineCount() { return io.engine.clientsCount; }
 
 io.on("connection", socket => {
   socket.data.username = username();
-  socket.emit("welcome", { username: socket.data.username, history });
-  io.emit("online", onlineCount());
 
-  socket.on("send", payload => {
-    if (!allowMessage(socket.id) || !payload || typeof payload !== "object") return;
-    let message;
-    if (payload.type === "text" && typeof payload.text === "string" &&
-        payload.text.trim().toLowerCase() === "torchic") {
-      message = { type: "text", text: "torchic" };
+if (payload.type === "text" && typeof payload.text === "string") {
+  const text = payload.text.trim();
+
+  if (!text || text.length > 500) {
+    socket.emit("rejected", "Messages must be 1–500 characters.");
+    return;
+  }
+
+  message = { type: "text", text };
+} else if (payload.type === "gif" && typeof payload.url === "string" &&
+           payload.url.length <= 1000 && validGifUrl(payload.url)) {
+  message = { type: "gif", url: payload.url };
+} else {
+  socket.emit("rejected", "Invalid message.");
+  return;
+}
+
     } else if (payload.type === "gif" && typeof payload.url === "string" &&
                payload.url.length <= 1000 && validGifUrl(payload.url)) {
       message = { type: "gif", url: payload.url };
